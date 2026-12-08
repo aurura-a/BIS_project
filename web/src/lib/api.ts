@@ -39,6 +39,23 @@ export type Page<T> = { items: T[]; total: number };
 export type ApiAssistantMessage = { id: number; role: "USER" | "ASSISTANT"; text: string; source?: "LLM" | "FALLBACK"; createdAt: string };
 export type CheckInResult = { decision: "GRANTED" | "DENIED"; reason?: string };
 
+export type ApiExercise = {
+  id: number;
+  name: string;
+  description?: string;
+  muscleGroups: { id: number; name: string; role: "PRIMARY" | "SECONDARY" }[];
+};
+export type ApiMuscleGroup = { id: number; name: string; description?: string };
+export type ApiVisit = { id: number; userId: number; gate: string; checkedInAt: string; bookingId: number | null };
+export type ApiTrainer = { id: number; userId: number; fullName: string; specializations: string[] };
+export type ApiCheckIn = {
+  decision: "GRANTED" | "DENIED";
+  reason?: "TOKEN_INVALID" | "TOKEN_EXPIRED" | "TOKEN_ALREADY_USED" | "NO_ACTIVE_MEMBERSHIP" | "NO_VISITS_LEFT" | null;
+  user?: { id: number; fullName: string } | null;
+  membership?: ApiMembership | null;
+  booking?: ApiBooking | null;
+  visitId?: number | null;
+};
 export type ApiPlan = { id: number; name: string; durationDays: number; visitLimit: number | null; price: number };
 export type FieldError = { field: string; message: string };
 
@@ -144,6 +161,7 @@ const codeText: Record<string, string> = {
   CANCEL_DEADLINE_PASSED: "It is too late to cancel this booking.",
   SCHEDULE_CONFLICT: "You already have a class at this time.",
   MEMBERSHIP_OVERLAP: "You already have a membership for these dates.",
+  ALREADY_EXISTS: "An exercise with this name already exists.",
 };
 
 const fieldText: Record<string, string> = {
@@ -151,6 +169,8 @@ const fieldText: Record<string, string> = {
   email: "Enter a valid email address.",
   fullName: "Full name is required (up to 100 characters).",
   text: "Message must be 1 to 1000 characters.",
+  name: "Name is required (up to 150 characters).",
+  muscleGroups: "Choose at least one primary muscle group.",
 };
 
 export function errorText(e: unknown): string {
